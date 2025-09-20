@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+import os
+from modelos.restaurante import Restaurante
+from modelos.cardapio.bebida import Bebida
+from modelos.cardapio.prato import Prato
+import dados
+
+restaurante_praca = Restaurante('praça', 'Gourmet')
+bebida_suco = Bebida('Suco de Melancia', 5.0, 'grande')
+prato_paozinho = Prato('Paozinho', 2.00, 'O melhor pão da cidade')
+prato_paozinho.aplicar_desconto()
+bebida_suco.aplicar_desconto()
+
+def exibir_nome_programa():
+    print("""
+██████████████████████████████████████████████████████████████████████████
+█─▄▄▄▄██▀▄─██▄─▄─▀█─▄▄─█▄─▄▄▀███▄─▄▄─█▄─▀─▄█▄─▄▄─█▄─▄▄▀█▄─▄▄─█─▄▄▄▄█─▄▄▄▄█
+█▄▄▄▄─██─▀─███─▄─▀█─██─██─▄─▄████─▄█▀██▀─▀███─▄▄▄██─▄─▄██─▄█▀█▄▄▄▄─█▄▄▄▄─█
+▀▄▄▄▄▄▀▄▄▀▄▄▀▄▄▄▄▀▀▄▄▄▄▀▄▄▀▄▄▀▀▀▄▄▄▄▄▀▄▄█▄▄▀▄▄▄▀▀▀▄▄▀▄▄▀▄▄▄▄▄▀▄▄▄▄▄▀▄▄▄▄▄▀
+██████████████████████████████████████████████████████████████████████████
+    """)
+
+def exibir_menu_opcoes(): 
+    print("1. Cadastrar Restaurante")
+    print("2. Listar Restaurantes")
+    print("3. Ativar/Desativar Restaurante")
+    print("4. Adicionar Avaliação")
+    print("5. Cardápio")
+    print("6. Exibir Cardápio")
+    print("7. Sair")
+
+def escolher_opcoes(texto="Selecione uma opção: "):
+    try:
+        opcao = int(input(texto))
+    except ValueError:
+        opcao_invalida("Entrada inválida. Por favor, insira uma opção válida.")
+    else:
+        print(f'Selecionada a opção {opcao}')
+        return opcao
+
+def finalizar_app():
+    os.system('clear')
+    print("Finalizando o programa...")
+    exit()
+
+def exibir_nome_submenu(texto):
+    os.system('clear')
+    exibir_nome_programa()
+    linha = "*" * (len(texto)+2)
+    print(f"\n{linha}\n {texto} \n{linha}\n")
+
+def voltar_menu():
+    input("\n"+"Pressione Enter para voltar ao menu principal...")
+    os.system('clear')
+    main()
+
+def opcao_invalida(texto="Opção inválida."):
+    print( "\n" + texto + "\n")
+    voltar_menu()
+
+def load_restaurantes_data():
+    for restaurante in dados.restaurantes_dataset:
+        Restaurante(restaurante['nome'], restaurante['categoria'])
+
+def main():
+    exibir_nome_programa()
+    exibir_menu_opcoes()
+    opcao = escolher_opcoes()
+
+    match opcao:
+        case 1:
+            exibir_nome_submenu("Cadastrar Novo Restaurante")
+            nome = input("Digite o nome do restaurante: ")
+            categoria = input("Digite a categoria do restaurante: ")
+
+            novo_restaurante = Restaurante(nome, categoria)
+            print("\n" +  novo_restaurante.__str__() + "\nCadastro realizado com sucesso!\n")
+            voltar_menu()
+
+        case 2:
+            exibir_nome_submenu("Lista de Restaurantes:")
+            Restaurante.listar_restaurantes()
+            voltar_menu()
+
+        case 3:
+            exibir_nome_submenu("Ativar/Desativar Restaurante")
+            Restaurante.listar_restaurantes()
+            indice = escolher_opcoes("\nDigite o número do restaurante para ativar/desativar: ") - 1
+            Restaurante.dados_restaurantes[indice].alterar_ativacao_restaurante()
+            voltar_menu()
+
+        case 4:
+            exibir_nome_submenu("Adicionar Avaliação")
+            Restaurante.listar_restaurantes()
+            indice = escolher_opcoes("\nDigite o número do restaurante para adicionar avaliação: ") - 1
+            cliente = input("Digite o nome do cliente: ")
+            nota = float(input("Digite a nota (0 a 5): "))
+            comentario = input("Digite o comentário: ")
+            
+            Restaurante.dados_restaurantes[indice].adicionar_avaliacao(cliente, nota, comentario)
+            voltar_menu()
+
+        case 5:
+            exibir_nome_programa()
+            exibir_nome_submenu("Cardápio")
+            restaurante_praca.adicionar_no_cardapio(bebida_suco)
+            restaurante_praca.adicionar_no_cardapio(prato_paozinho)
+            print("\n" + restaurante_praca.__str__())
+            voltar_menu()
+        
+        case 6:
+            exibir_nome_submenu("Exibir Cardápio")
+            restaurante_praca.exibir_cardapio()
+            voltar_menu()
+        
+        case 7:
+            finalizar_app()
+
+        case _:
+            opcao_invalida()
+
+if __name__ == "__main__":
+    load_restaurantes_data()
+    os.system('clear')
+    main()
+
